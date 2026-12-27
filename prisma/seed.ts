@@ -18,7 +18,7 @@ await db.$transaction(
     await t.restaurant.createMany({ data: restaurants, skipDuplicates: true });
     await t.dish.createMany({ data: dishes, skipDuplicates: true });
   },
-  { timeout: 30000 },
+  { maxWait: 30000, timeout: 90000 },
 );
 console.log(
   await db.restaurant.count(),

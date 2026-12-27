@@ -16,5 +16,10 @@ export const config = z
   })
   .parse(process.env);
 export const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: config.DATABASE_URL }),
+  adapter: new PrismaPg({
+    connectionString: config.DATABASE_URL,
+    max: 5,
+    connectionTimeoutMillis: 15000,
+  }),
+  transactionOptions: { maxWait: 20000, timeout: 15000 },
 });
