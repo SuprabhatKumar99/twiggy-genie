@@ -1,0 +1,15 @@
+node_modules/
+.env*
+!.env.example
+.pgdata/
+.pw
+*.log
+dist/
+test-results/
+playwright-report/
+generated/
+*.local
+
+twiggy-genie-source.zip
+.vercel/
+server-dist/

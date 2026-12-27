@@ -1,0 +1,17 @@
+*
+!apps/
+!apps/**
+!packages/
+!packages/**
+!package.json
+!package-lock.json
+!tsconfig.json
+!prisma/
+!prisma/**
+!prisma.config.ts
+!data/
+!data/*.json
+**/node_modules/
+**/dist/
+**/.env*
+**/*.log

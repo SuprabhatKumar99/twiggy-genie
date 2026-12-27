@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String           @id @default(uuid())
+  email        String?          @unique
+  hash         String?
+  profile      UserProfile?
+  address      Address?
+  cart         Cart?
+  orders       Order[]
+  conversation Conversation?
+  calls        ToolInvocation[]
+  created      DateTime         @default(now())
+}
+
+model UserProfile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id])
+  diet      String
+  allergens String[]
+  budget    Int?
+}
+
+model Address {
+  userId String @id
+  user   User   @relation(fields: [userId], references: [id])
+  city   String
+  line   String @default("")
+  lat    Float?
+  lng    Float?
+}
+
+model Restaurant {
+  id          String  @id
+  name        String
+  city        String
+  cuisine     String
+  description String
+  lat         Float
+  lng         Float
+  rating      Float
+  open_hours  String
+  is_open     Boolean
+  price_band  Int
+  dishes      Dish[]
+  orders      Order[]
+
+  @@index([city, is_open])
+}
+
+model Dish {
+  id            String      @id
+  restaurant_id String
+  restaurant    Restaurant  @relation(fields: [restaurant_id], references: [id])
+  name          String
+  veg_type      String
+  jain_friendly Boolean
+  spice_level   Int
+  allergens     String[]
+  price         Int
+  prep_minutes  Int
+  rating        Float
+  carts         CartItem[]
+  orders        OrderItem[]
+
+  @@index([restaurant_id, price])
+}
+
+model Cart {
+  userId        String              @id
+  user          User                @relation(fields: [userId], references: [id])
+  version       Int                 @default(0)
+  items         CartItem[]
+  confirmations OrderConfirmation[]
+  allergens     String[]            @default([])
+  diets         String[]            @default([])
+  limit         Int?
+}
+
+model CartItem {
+  userId   String
+  cart     Cart   @relation(fields: [userId], references: [userId])
+  dishId   String
+  dish     Dish   @relation(fields: [dishId], references: [id])
+  quantity Int
+
+  @@id([userId, dishId])
+}
+
+model OrderConfirmation {
+  id      String   @id
+  userId  String
+  cart    Cart     @relation(fields: [userId], references: [userId])
+  version Int
+  total   Int
+  expires DateTime
+  used    Boolean  @default(false)
+
+  @@index([userId, version])
+}
+
+model Order {
+  id           String             @id @default(uuid())
+  userId       String
+  user         User               @relation(fields: [userId], references: [id])
+  restaurantId String
+  restaurant   Restaurant         @relation(fields: [restaurantId], references: [id])
+  total        Int
+  eta          Int
+  destination  Json
+  status       String             @default("PLACED")
+  created      DateTime           @default(now())
+  changed      DateTime           @default(now())
+  items        OrderItem[]
+  events       OrderStatusEvent[]
+
+  @@index([userId, created])
+  @@index([status, changed])
+}
+
+model OrderItem {
+  orderId  String
+  order    Order  @relation(fields: [orderId], references: [id])
+  dishId   String
+  dish     Dish   @relation(fields: [dishId], references: [id])
+  price    Int
+  quantity Int
+
+  @@id([orderId, dishId])
+}
+
+model OrderStatusEvent {
+  id      Int      @id @default(autoincrement())
+  orderId String
+  order   Order    @relation(fields: [orderId], references: [id])
+  status  String
+  at      DateTime @default(now())
+
+  @@unique([orderId, status])
+}
+
+model Conversation {
+  id       String    @id @default(uuid())
+  userId   String    @unique
+  user     User      @relation(fields: [userId], references: [id])
+  messages Message[]
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  role           String
+  text           String
+
+  @@index([conversationId, id])
+}
+
+model ToolInvocation {
+  id     Int      @id @default(autoincrement())
+  userId String
+  user   User     @relation(fields: [userId], references: [id])
+  tool   String
+  ok     Boolean
+  at     DateTime @default(now())
+
+  @@index([userId, at])
+}

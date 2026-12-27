@@ -1,0 +1,15 @@
+.env*
+.pgdata
+.git
+node_modules
+**/node_modules
+*.local
+*.zip
+*.log
+test-results
+playwright-report
+**/dist
+evals
+docs
+server-dist
+problem-statement.txt

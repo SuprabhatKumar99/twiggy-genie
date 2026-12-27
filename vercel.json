@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "regions": ["sin1"],
+  "installCommand": "npm ci --include=dev --no-audit",
+  "buildCommand": "npm run build:hosted",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/handler.mjs": {
+      "maxDuration": 180,
+      "includeFiles": "node_modules/.prisma/client/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": "/api/handler" },
+    { "source": "/mcp", "destination": "/api/handler" },
+    { "source": "/api/:path*", "destination": "/api/handler" }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "tsx apps/server/src/index.ts",
+    "dev": "vite apps/web",
+    "build": "tsc --noEmit && vite build apps/web",
+    "build:hosted": "prisma generate && npm run build && esbuild apps/server/src/app.ts --bundle --platform=node --format=esm --packages=external --alias:@twiggy/shared=./packages/shared/index.ts --outfile=server-dist/app.mjs && prisma migrate deploy && npm run seed",
+    "seed": "tsx prisma/seed.ts",
+    "test": "vitest run tests/api.test.ts",
+    "eval": "tsx evals/run.ts",
+    "e2e": "playwright test",
+    "remote": "tsx tests/remote.ts",
+    "live": "tsx tests/live.ts",
+    "setup:env": "node scripts/setup.mjs",
+    "check": "tsc --noEmit",
+    "chat-browser": "tsx tests/chat-browser.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.16"
+  },
+  "overrides": {
+    "effect": "3.22.6"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

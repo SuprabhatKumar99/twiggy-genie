@@ -1,0 +1,9 @@
+{
+  "name": "@twiggy/shared",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "exports": "./index.ts"
+}

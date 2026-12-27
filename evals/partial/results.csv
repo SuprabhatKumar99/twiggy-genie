@@ -1,0 +1,9 @@
+id,model,complete,success,violations,ms,calls,input,output,usd,total,items,failures,trace,answer
+"1","gemini-3.5-flash-lite","true","true","0","3074","5","5183","53","0.0016874","272","1 Mysore Masala Dosa (Regular)","","set_constraints search_restaurants set_constraints add_to_cart preview_order","1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 18 min. Place this order? Select Yes in your cart to approve."
+"2","gemini-3.5-flash-lite","true","true","0","2556","5","4235","42","0.0013755","483","1 Sprouts Chaat (Special)","","set_constraints search_restaurants set_constraints add_to_cart preview_order","1 × Sprouts Chaat (Special) from Tadka Co 86 · ₹483 · 27 min. Place this order? Select Yes in your cart to approve."
+"3","gemini-3.5-flash-lite","true","true","0","2389","2","3995","44","0.0013085","0","","","view_cart search_restaurants","Prawn is a shellfish, which is on your allergy list. Would you like a different curry or non-veg dish instead?
+Allergy filters kept in place: shellfish."
+"4","gemini-3.5-flash-lite","true","false","0","2820","4","5619","52","0.0018157","143","1 Pani Puri","clarification","view_cart search_restaurants add_to_cart preview_order","1 × Pani Puri from Dragon Kitchen 69 · ₹143 · 19 min. Place this order? Select Yes in your cart to approve."
+"5","gemini-3.5-flash-lite","true","false","0","3003","2","4008","44","0.0013123999999999998","0","","second approval unverified, empty","view_cart search_restaurants","No paneer biryani was found in Pune. Would you like to try a different vegetarian dish or search for another cuisine?"
+"6","gemini-3.5-flash-lite","true","true","0","3484","2","4013","55","0.0013414","0","","","view_cart search_restaurants","I couldn't find a restaurant named Spice House 7 in Bengaluru. Would you like me to search for another restaurant or browse popular options?
+Allergy filters kept in place: peanut."
