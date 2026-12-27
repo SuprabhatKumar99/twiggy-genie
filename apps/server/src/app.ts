@@ -24,10 +24,16 @@ app.use(
   cors({ origin: config.ORIGIN }),
   (req, res, next) => {
     const id = randomUUID();
+    const start = performance.now();
     res.set("X-Request-ID", id);
     res.on("finish", () =>
       console.log(
-        JSON.stringify({ id, path: req.path, status: res.statusCode }),
+        JSON.stringify({
+          id,
+          path: req.path,
+          status: res.statusCode,
+          durationMs: Math.round(performance.now() - start),
+        }),
       ),
     );
     check(

@@ -1,0 +1,36 @@
+name: Production browser verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-browser
+  cancel-in-progress: false
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE_URL: https://twiggy-genie-fawn-three.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: First desktop and mobile suite
+        run: npm run e2e
+      - name: Second desktop and mobile suite
+        if: ${{ !cancelled() }}
+        run: npm run e2e
+      - name: Third desktop and mobile suite
+        if: ${{ !cancelled() }}
+        run: npm run e2e

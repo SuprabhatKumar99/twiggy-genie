@@ -212,7 +212,7 @@ p {
   transform: rotate(15deg);
 }
 .photo {
-  background: url("/food.png") no-repeat;
+  background: url("./food.webp") no-repeat;
   background-size: 302% 310%;
   background-color: #ffeab7;
 }

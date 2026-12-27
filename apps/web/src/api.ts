@@ -81,7 +81,27 @@ export async function request(
   return r;
 }
 export async function api<T>(path: string, body?: unknown): Promise<T> {
-  return (await request(path, body)).json();
+  // Only retry reads. In particular, a lost checkout response does not mean
+  // the transaction failed. Never replay a mutation or a confirmation.
+  const read =
+    (body === undefined && ["profile", "history", "orders"].includes(path)) ||
+    /^(catalog|tool)\/(search_restaurants|get_menu)$/.test(path) ||
+    (path === "tool/view_cart" && JSON.stringify(body) === "{}");
+  if (!read) return (await request(path, body)).json();
+  const owner = sessionStorage.token;
+  for (const ms of [2000, 4000, 8000, 16000]) {
+    const signal = AbortSignal.timeout(ms);
+    try {
+      return await (await request(path, body, signal)).json();
+    } catch (error) {
+      if (
+        sessionStorage.token !== owner ||
+        (!signal.aborted && !(error instanceof TypeError))
+      )
+        throw error;
+    }
+  }
+  throw new Error("Connection interrupted. Please try again.");
 }
 export async function stream<T>(
   path: string,

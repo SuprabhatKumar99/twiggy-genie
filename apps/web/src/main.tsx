@@ -118,25 +118,48 @@ function App() {
         })
         .catch(fail);
       refresh().catch(fail);
-      api<Msg[]>("history").then(setMessages).catch(fail);
+      api<Msg[]>("history")
+        .then((saved) =>
+          setMessages((current) => (current.length ? current : saved)),
+        )
+        .catch(fail);
     }
   }, [signed]);
   useEffect(() => {
-    if (signed) api<Order[]>("orders").then(setOrders).catch(fail);
+    if (!signed || !["Orders", "Profile"].includes(page)) return;
+    let active = true;
+    api<Order[]>("orders")
+      .then((rows) => {
+        if (active) setOrders(rows);
+      })
+      .catch((e) => {
+        if (active) fail(e);
+      });
+    return () => {
+      active = false;
+    };
   }, [page, signed, order?.status]);
   useEffect(() => {
-    if (!order) return;
+    if (!order || ["CANCELLED", "DELIVERED"].includes(order.status)) return;
     const ctrl = new AbortController();
     stream<Order>(
       "orders/" + order.id + "/events",
       undefined,
-      setOrder,
+      (next) => {
+        if (!ctrl.signal.aborted)
+          setOrder((previous) =>
+            previous?.id === next.id &&
+            !["CANCELLED", "DELIVERED"].includes(previous.status)
+              ? next
+              : previous,
+          );
+      },
       ctrl.signal,
     ).catch((e) => {
       if (!ctrl.signal.aborted) fail(e);
     });
     return () => ctrl.abort();
-  }, [order?.id]);
+  }, [order?.id, order?.status === "CANCELLED"]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [messages]);
@@ -154,18 +177,26 @@ function App() {
             ? v === "open"
             : Number(v);
     setLoading(true);
-    api<{ restaurants: Restaurant[] }>(
-      (signed ? "tool/" : "catalog/") + "search_restaurants",
-      args,
-    )
-      .then((x) => {
-        if (live) setRows(x.restaurants);
-      })
-      .catch(fail)
-      .finally(() => {
-        if (live) setLoading(false);
-      });
+    const timer = window.setTimeout(
+      () => {
+        api<{ restaurants: Restaurant[] }>(
+          (signed ? "tool/" : "catalog/") + "search_restaurants",
+          args,
+        )
+          .then((x) => {
+            if (live) setRows(x.restaurants);
+          })
+          .catch((e) => {
+            if (live) fail(e);
+          })
+          .finally(() => {
+            if (live) setLoading(false);
+          });
+      },
+      page === "Discover" ? 180 : 0,
+    );
     return () => {
+      window.clearTimeout(timer);
       live = false;
     };
   }, [profile, profileReady, page, filter, signed, cart?.limit]);
@@ -259,7 +290,7 @@ function App() {
       clearPreview();
       setOrder(placed);
       go("Orders");
-      await refresh();
+      refresh().catch(fail);
     });
   }
   const composer = (

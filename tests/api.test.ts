@@ -460,3 +460,38 @@ test("cold-start simulator catches up exactly once and respects tenant scope", a
     3 * config.STEP_MS,
   );
 });
+
+test("network recovery retries safe reads but never replays a write", async () => {
+  const { vi } = await import("vitest");
+  const { api } = await import("../apps/web/src/api");
+  const fetcher = vi.fn().mockRejectedValue(new TypeError("connection lost"));
+  vi.stubGlobal("sessionStorage", {});
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    fetcher
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockResolvedValueOnce(Response.json(profile));
+    expect(await api("profile")).toEqual(profile);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    for (const path of [
+      "profile",
+      "tool/place_order",
+      "tool/add_to_cart",
+      "tool/cancel_order",
+      "tool/preview_order",
+      "tool/update_cart_item",
+    ]) {
+      fetcher.mockClear();
+      await expect(api(path, {})).rejects.toThrow("connection lost");
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    }
+    fetcher.mockClear();
+    fetcher.mockResolvedValueOnce(
+      Response.json({ error: "Forbidden" }, { status: 403 }),
+    );
+    await expect(api("profile")).rejects.toThrow("Forbidden");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
