@@ -2,6 +2,15 @@ name: Production browser verification
 
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        description: Browser runner
+        required: true
+        default: ubuntu-latest
+        options:
+          - ubuntu-latest
+          - windows-latest
 
 permissions:
   contents: read
@@ -12,7 +21,7 @@ concurrency:
 
 jobs:
   production:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.platform == 'windows-latest' && 'windows-latest' || 'ubuntu-latest' }}
     timeout-minutes: 20
     env:
       BASE_URL: https://twiggy-genie-fawn-three.vercel.app
