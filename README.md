@@ -1,5 +1,9 @@
 # Twiggy Genie
 
+[Open Twiggy Genie](https://twiggy-genie-fawn-three.vercel.app/) · [Health](https://twiggy-genie-fawn-three.vercel.app/health) · [MCP guide](docs/MCP.md) · [Evaluation report](evals/report.md) · [Walkthrough](docs/DEMO.md)
+
+For judging, POST a profile to `https://twiggy-genie-fawn-three.vercel.app/api/eval/token`. Connect a Streamable HTTP client to `https://twiggy-genie-fawn-three.vercel.app/mcp` with the returned bearer token. Both endpoints expect protocol requests. Use the web app link for interactive ordering.
+
 AI-powered food ordering for India AI Open Round 2. Browse 120 restaurants and 3,000 dishes in six cities, ask Gemini to prepare a cart, review it, and track a simulated delivery. External assistants use the same eleven authenticated MCP tools as the web integration. No payment or delivery network is connected.
 
 ## Start with Docker

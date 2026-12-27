@@ -23,3 +23,12 @@
 ## Public submission
 
 The public repository is [SuprabhatKumar99/twiggy-genie](https://github.com/SuprabhatKumar99/twiggy-genie). The Vercel build includes an HTTPS MCP client and persisted order transitions after idle periods. The local bundle, 29 backend tests and four browser checks passed.
+
+### Production verification, 27 December 2026
+
+[Public app](https://twiggy-genie-fawn-three.vercel.app/) runs revision c6774c4. The database was migrated and seeded with 120 restaurants and 3,000 dishes. The operator must claim the temporary hosted database before expiry to retain service.
+
+* The public health check and anonymous evaluation token request returned HTTP 200. The token response contained only the token field. Unauthenticated MCP returned 401.
+* The official MCP SDK listed 11 tools and passed checks covering all four diets, cart isolation, allergy rejection, invalid confirmation, checkout, tracking and cancellation. A separate order streamed all five states through DELIVERED.
+* Live Gemini in Chromium passed the tool trace, human approval, placement and ACCEPTED event checks on retry. One prior run stalled after viewing the cart.
+* Hosted Chromium checks remain intermittent. Each of the four scenarios passed individually across runs, including profile protection after saving an address. One standard suite run passed three of four, with a timeout loading the profile after refresh. Other runs stalled during checkout. The local suite passed four of four. Investigate hosted request latency and repeat the browser suite before claiming reliable browser performance.
