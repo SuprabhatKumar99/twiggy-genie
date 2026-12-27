@@ -21,9 +21,9 @@ test("extra approval, profile editing and dietary protection", async ({
   await page.getByLabel("Address", { exact: true }).fill("Market Road");
   await button("Save profile").click();
   await expect(page.locator("h1")).toBeVisible();
-  expect(
-    (await (await request.get("/api/profile", { headers })).json()).line,
-  ).toBe("Market Road");
+  const saved = await (await request.get("/api/profile", { headers })).json();
+  expect(saved.line).toBe("Market Road");
+  expect(saved).toMatchObject(p);
   const denied = await request.post("/api/tool/add_to_cart", {
     headers,
     data: { dish_id: "D0010" },

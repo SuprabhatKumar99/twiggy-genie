@@ -55,6 +55,7 @@ type Msg = { role: string; text: string; events?: Event[] };
 function App() {
   const [page, setPage] = useState("Home"),
     [profile, setProfile] = useState(initial),
+    [profileReady, setProfileReady] = useState(false),
     [restaurants, setRows] = useState<Restaurant[]>([]),
     [menu, setMenu] = useState<Restaurant>(),
     [cart, setCart] = useState<Cart>(),
@@ -75,7 +76,12 @@ function App() {
     end = useRef<HTMLDivElement>(null);
   const tool = <T,>(name: string, args = {}) => api<T>("tool/" + name, args);
   const fail = (e: Error) => setError(e.message);
-  const refresh = async () => setCart(await tool<Cart>("view_cart"));
+  const cartRevision = useRef(0);
+  const refresh = async () => {
+    const revision = ++cartRevision.current;
+    const snapshot = await tool<Cart>("view_cart");
+    if (revision === cartRevision.current) setCart(snapshot);
+  };
   async function act(fn: () => Promise<void>) {
     if (busy) return;
     setError("");
@@ -105,7 +111,12 @@ function App() {
   }, [modal]);
   useEffect(() => {
     if (signed) {
-      api<Profile>("profile").then(setProfile).catch(fail);
+      api<Profile>("profile")
+        .then((saved) => {
+          setProfile(saved);
+          setProfileReady(true);
+        })
+        .catch(fail);
       refresh().catch(fail);
       api<Msg[]>("history").then(setMessages).catch(fail);
     }
@@ -131,6 +142,8 @@ function App() {
   }, [messages]);
   useEffect(() => {
     let live = true;
+    if ((signed && !profileReady) || !["Home", "Discover"].includes(page))
+      return;
     const filters = page === "Discover" ? filter : {};
     const args: Record<string, unknown> = { city: profile.city };
     for (const [k, v] of Object.entries(filters))
@@ -155,7 +168,7 @@ function App() {
     return () => {
       live = false;
     };
-  }, [profile, page, filter, signed, cart?.limit]);
+  }, [profile, profileReady, page, filter, signed, cart?.limit]);
   function discover(cuisine = "") {
     setFilter({ cuisine });
     go("Discover");
@@ -177,6 +190,7 @@ function App() {
   function mutate(name: string, args: object) {
     if (requireLogin())
       act(async () => {
+        ++cartRevision.current;
         setCart(await tool<Cart>(name, args));
         clearPreview();
         if (page !== "Genie") setModal("Cart");
@@ -600,6 +614,23 @@ function App() {
       <X />
     </button>
   );
+  // Never mount uncontrolled profile inputs with guest defaults on a signed-in
+  // session. Submitting them would replace the saved diet and allergens.
+  if (signed && !profileReady)
+    return (
+      <main>
+        {error ? (
+          <div role="alert">
+            {error}{" "}
+            <button className="primary" onClick={() => location.reload()}>
+              Retry loading profile
+            </button>
+          </div>
+        ) : (
+          <p role="status">Loading your food preferences…</p>
+        )}
+      </main>
+    );
   return (
     <>
       <header>
