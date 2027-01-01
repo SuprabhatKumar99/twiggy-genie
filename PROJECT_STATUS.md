@@ -33,3 +33,11 @@ The public repository is [SuprabhatKumar99/twiggy-genie](https://github.com/Supr
 * Live Gemini in Chromium passed the tool trace, human approval, placement and ACCEPTED event checks on retry. One prior run stalled after viewing the cart.
 * Hosted Chromium checks remain intermittent. Each of the four scenarios passed individually across runs, including profile protection after saving an address. One standard suite run passed three of four, with a timeout loading the profile after refresh. Other runs stalled during checkout. The local suite passed four of four. Investigate hosted request latency and repeat the browser suite before claiming reliable browser performance.
 * The last standard hosted rerun passed 1/4. Desktop approval passed, desktop shopping and both mobile scenarios failed. A subsequent contract spot check returned 200 and exactly one token field with the official example, and 401 for unauthenticated MCP.
+
+## Browser reliability follow-up
+
+On 27 December 2026 the redeployed app reduced duplicate discovery and order requests, protected cancellation from stale events, bounded read retries and reduced the food image transfer to 527 kB. Writes and confirmations are never automatically retried. Build, 30 Vitest tests and all four local browser tests passed.
+
+The unchanged hosted Playwright suite passed 4/4 three consecutive times on [Ubuntu](https://github.com/SuprabhatKumar99/twiggy-genie/actions/runs/52133415595) and 4/4 three consecutive times on [Windows](https://github.com/SuprabhatKumar99/twiggy-genie/actions/runs/52133664181). The developer workstation still saw intermittent stalls on the public URL, with 3/4 in its last run. The remote MCP contract passed.
+
+On 1 January 2027 the public homepage returned 200 but /health returned 500 and the hosted database connection failed. The temporary database claim deadline has passed. Verify database retention with the owner before replacing any data. Restore a persistent database and rerun the contract and hosted workflow before advertising a live demo.
